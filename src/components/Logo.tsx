@@ -1,17 +1,16 @@
-import { useId } from 'react'
+const BASE = import.meta.env.BASE_URL
+/** PNG del ave sin fondo (public/logo-blanco.png y public/logo-negro.png). */
+export const LOGO_BLANCO = `${BASE}logo-blanco.png`
+export const LOGO_NEGRO = `${BASE}logo-negro.png`
 
-/** Isotipo: "N" formada por dos trazos con degradado azul → violeta + wordmark. */
-export function Logo({ size = 32, texto = true }: { size?: number; texto?: boolean }) {
-  const id = `nx${useId().replace(/:/g, '')}` // id único: evita que dos logos compartan el degradado
+/** Isotipo: ave en PNG transparente + wordmark NEXORA en Syncopate (blanco en oscuro, negro en claro).
+ *  tono 'auto' = blanca en modo oscuro y negra en modo claro; 'negro'/'blanco' la fijan (p. ej. sobre fondo claro fijo). */
+export function Logo({ size = 32, texto = true, tono = 'auto' }: { size?: number; texto?: boolean; tono?: 'auto' | 'negro' | 'blanco' }) {
+  const img = (src: string, clase?: string) => <img src={src} width={size} height={size} alt="" aria-hidden draggable={false} className={`select-none ${clase ?? ''}`} />
   return (
     <div className="flex items-center gap-2.5">
-      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--t-oro))" /><stop offset="1" stopColor="rgb(var(--t-oscuro))" /></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill={`url(#${id})`} opacity=".14" />
-        <path d="M16 48V16l16 20" stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M32 28l16 20V16" stroke="rgb(var(--t-claro))" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity=".85" />
-      </svg>
-      {texto && <div className="leading-none"><div className="texto-oro font-display text-lg font-bold tracking-[.22em]">NEXORA</div><div className="mt-0.5 text-[9px] uppercase tracking-[.18em] text-muted">Intelligent Operations</div></div>}
+      {tono === 'auto' ? <>{img(LOGO_NEGRO, 'dark:hidden')}{img(LOGO_BLANCO, 'hidden dark:block')}</> : img(tono === 'negro' ? LOGO_NEGRO : LOGO_BLANCO)}
+      {texto && <div className="leading-none"><div className={`font-marca text-base font-bold tracking-[.3em] ${tono === 'auto' ? 'text-black dark:text-white' : tono === 'negro' ? 'text-black' : 'text-white'}`}>NEXORA</div><div className="mt-0.5 text-[9px] uppercase tracking-[.18em] text-muted">Intelligent Operations</div></div>}
     </div>
   )
 }

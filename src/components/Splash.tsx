@@ -4,6 +4,7 @@ import { MousePointerClick } from 'lucide-react'
 import { Horizonte } from './Horizonte'
 import { EstelaCodigo } from './EstelaCodigo'
 import { SelectorIdioma } from './SelectorIdioma'
+import { LOGO_BLANCO } from './Logo'
 import { nombrePais, paisDetectado, useIdioma, useTx } from '../lib/idioma'
 
 const suave = [0.16, 1, 0.3, 1] as const
@@ -50,15 +51,10 @@ export function Splash({ onFin }: { onFin: () => void }) {
 
       <div className="relative flex h-full flex-col items-center justify-center pb-[18vh] [perspective:900px]">
         <motion.div style={{ rotateX: rotX, rotateY: rotY }} className="flex flex-col items-center [transform-style:preserve-3d]">
-          <motion.svg width="112" height="112" viewBox="0 0 64 64" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.5, duration: 0.9, ease: suave }} style={{ filter: 'drop-shadow(0 0 26px rgb(var(--t-oro)/.65))', translateZ: 40 }}>
-            <defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--t-palido))" /><stop offset=".5" stopColor="rgb(var(--t-oro))" /><stop offset="1" stopColor="rgb(var(--t-oscuro))" /></linearGradient></defs>
-            <motion.rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="url(#sp)" strokeWidth="1" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.55 }} transition={{ delay: 0.6, duration: 1.4, ease: 'easeInOut' }} />
-            <motion.path d="M16 48V16l16 20" stroke="url(#sp)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.9, ease: 'easeInOut' }} />
-            <motion.path d="M32 28l16 20V16" stroke="rgb(var(--t-claro))" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.25, duration: 0.9, ease: 'easeInOut' }} />
-          </motion.svg>
+          <motion.img src={LOGO_BLANCO} alt="" aria-hidden draggable={false} width="140" height="140" className="select-none" initial={{ scale: 0.7, opacity: 0, x: -30 }} animate={{ scale: 1, opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 1.1, ease: suave }} style={{ filter: 'drop-shadow(0 0 26px rgb(var(--t-oro)/.65))', translateZ: 40 }} />
           <div className="relative mt-8 overflow-hidden px-2">
-            <div className="flex gap-[0.3em] font-display text-5xl font-bold tracking-[.22em] sm:text-7xl">
-              {'NEXORA'.split('').map((l, k) => <motion.span key={k} className="texto-oro" initial={{ opacity: 0, y: 28, filter: 'blur(14px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 1.7 + k * 0.09, duration: 0.7, ease: suave }}>{l}</motion.span>)}
+            <div className="flex gap-[0.25em] font-marca text-3xl font-bold text-white sm:text-6xl">
+              {'NEXORA'.split('').map((l, k) => <motion.span key={k} initial={{ opacity: 0, y: 28, filter: 'blur(14px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 1.7 + k * 0.09, duration: 0.7, ease: suave }}>{l}</motion.span>)}
             </div>
             {/* brillo que recorre el nombre */}
             <motion.span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent mix-blend-overlay" initial={{ left: '-40%' }} animate={{ left: ['-40%', '120%'] }} transition={{ delay: 2.6, duration: 1.6, ease: 'easeInOut', repeat: Infinity, repeatDelay: 2.8 }} />

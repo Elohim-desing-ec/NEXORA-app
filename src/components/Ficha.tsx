@@ -55,7 +55,7 @@ export function Ficha({ d, extra }: { d: DatosFicha; extra?: React.ReactNode }) 
       {/* Franja de color de la prenda (o dorada) */}
       <div className="relative h-28 overflow-hidden" style={{ background: hex ? `linear-gradient(135deg, ${hex}, ${hex}cc 55%, #d4af37)` : 'linear-gradient(135deg, #1c1917, #57534e 60%, #d4af37)' }}>
         <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,rgba(255,255,255,.35),transparent_55%)]" />
-        <motion.div {...entra(0)} className="absolute left-5 top-4 flex items-center gap-1.5 rounded-full bg-white/85 py-1 pl-1.5 pr-3 shadow-sm backdrop-blur"><Logo size={18} texto={false} /><span className="text-[11px] font-bold tracking-[.2em] text-stone-800">NEXORA</span></motion.div>
+        <motion.div {...entra(0)} className="absolute left-5 top-4 flex items-center gap-1.5 rounded-full bg-white/85 py-1 pl-1.5 pr-3 shadow-sm backdrop-blur"><Logo size={18} texto={false} tono="negro" /><span className="font-marca text-[10px] font-bold tracking-[.25em] text-black">NEXORA</span></motion.div>
         {d.e && <motion.div {...entra(0)} className="absolute bottom-3 left-5 text-xs font-semibold uppercase tracking-[.2em] text-white drop-shadow">{d.e}</motion.div>}
       </div>
       <div className="space-y-4 p-5">

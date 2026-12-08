@@ -12,7 +12,7 @@ export default {
         amber: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => [n, `rgb(var(--amber-${n}) / <alpha-value>)`])),
         cian: 'rgb(var(--champan) / <alpha-value>)', exito: '#10B981', alerta: '#FB923C', peligro: '#F43F5E', tenue: '#A8A29E',
       },
-      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['"Space Grotesk"', 'Inter', 'sans-serif'] },
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['"Space Grotesk"', 'Inter', 'sans-serif'], marca: ['Syncopate', '"Space Grotesk"', 'sans-serif'] },
       keyframes: {
         barrido: { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },
         destello: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '1' } },

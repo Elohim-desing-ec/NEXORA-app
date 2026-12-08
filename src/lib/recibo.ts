@@ -4,14 +4,14 @@ import { CORREO_NEXORA } from './cuenta'
 export interface DatosRecibo { id: string; plan: string; precio: string; empresa: string; titular: string; formaPago: string; fecha: string; email: string; vigencia?: string; demostracion?: boolean }
 
 export async function descargarRecibo(r: DatosRecibo) {
-  const { default: JsPDF } = await import('jspdf')
+  const [{ default: JsPDF }, { dibujarAve, fuenteMarca }] = await Promise.all([import('jspdf'), import('./marcaPdf')])
   const d = new JsPDF({ unit: 'mm', format: 'a5' })
   const W = d.internal.pageSize.getWidth()
   const fecha = new Date(r.fecha).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
 
-  d.setFillColor(28, 25, 23); d.rect(0, 0, W, 30, 'F')
-  d.setFont('helvetica', 'bold'); d.setFontSize(20); d.setTextColor(228, 181, 74); d.text('NEXORA', 12, 16)
-  d.setFont('helvetica', 'normal'); d.setFontSize(7); d.setTextColor(200, 200, 200); d.text('INTELLIGENT OPERATIONS', 12, 22)
+  d.setFillColor(10, 10, 10); d.rect(0, 0, W, 30, 'F')
+  dibujarAve(d, 10, 5, 20); fuenteMarca(d); d.setFontSize(15); d.setTextColor(255, 255, 255); d.text('NEXORA', 33, 15.5, { charSpace: 1 })
+  d.setFont('helvetica', 'normal'); d.setFontSize(7); d.setTextColor(200, 200, 200); d.text('INTELLIGENT OPERATIONS', 33, 21)
 
   d.setTextColor(30, 30, 30); d.setFont('helvetica', 'bold'); d.setFontSize(14); d.text('Comprobante de compra', 12, 44)
   d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(110, 110, 110)

@@ -1,4 +1,4 @@
-/** Exportación a Excel (con fórmulas reales) y PDF con el diseño de NEXORA: membrete negro y oro, tablas cuidadas y números de verdad. */
+/** Exportación a Excel (con fórmulas reales) y PDF con el diseño de NEXORA: membrete negro con el ave y NEXORA en Syncopate, tablas cuidadas y números de verdad. */
 import * as XLSX from 'xlsx-js-style'
 import jsPDF from 'jspdf'
 import autoTable, { type CellHookData } from 'jspdf-autotable'
@@ -6,6 +6,7 @@ import * as F from './finance'
 import type { Params } from './finance'
 import { money, num, pct } from './format'
 import { aNumero } from './numeros'
+import { dibujarAve, fuenteMarca } from './marcaPdf'
 import { useApp } from '../store/useApp'
 
 // ───────────── Diseño para Excel ─────────────
@@ -147,28 +148,28 @@ export function exportarAnalisisExcel(p: Params) {
 
 // ───────────── PDF ─────────────
 type RGB = [number, number, number]
-const ORO: RGB = [212, 175, 55], NEGRO: RGB = [10, 9, 7], MARFIL: RGB = [251, 246, 234], BORDE: RGB = [231, 221, 194], TEXTO: RGB = [40, 37, 33], GRIS: RGB = [120, 113, 108]
+// Paleta en blanco y negro (sin dorado), igual que la marca: ave blanca sobre negro
+const NEGRO: RGB = [10, 10, 10], MARCO: RGB = [70, 70, 70], CLARO: RGB = [246, 246, 246], BORDE: RGB = [224, 224, 224], TEXTO: RGB = [38, 38, 38], GRIS: RGB = [115, 115, 115]
 type Doc = jsPDF & { lastAutoTable?: { finalY: number } }
 /** La letra estándar del PDF no tiene algunos signos (−, →, ≈): se cambian por equivalentes que sí tiene. */
 const limpio = (t: string | number) => String(t ?? '').replace(/\u2212/g, '-').replace(/→/g, '->').replace(/≈/g, '~').replace(/≤/g, '<=').replace(/≥/g, '>=')
 let tituloDoc = ''
 
-/** Membrete: banda negra con el isotipo N dorado, NEXORA, empresa y fecha; título con subrayado dorado. */
+/** Membrete: banda negra con el isotipo (ave), NEXORA, empresa y fecha; título con subrayado negro. */
 export function pdfBase(titulo: string, op: { horizontal?: boolean; sub?: string } = {}) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: op.horizontal ? 'landscape' : 'portrait' }) as Doc
   const w = doc.internal.pageSize.getWidth(), empresa = useApp.getState().empresa.nombre || 'Mi empresa'
   doc.setProperties({ title: titulo, author: empresa, creator: 'NEXORA — Intelligent Operations Suite' })
-  doc.setFillColor(...NEGRO); doc.rect(0, 0, w, 84, 'F'); doc.setFillColor(...ORO); doc.rect(0, 84, w, 2.5, 'F')
-  doc.setDrawColor(...ORO); doc.setLineWidth(0.8); doc.roundedRect(40, 22, 40, 40, 9, 9, 'S')
-  doc.setLineWidth(4.2); doc.setLineCap('round'); doc.setLineJoin('round')
-  doc.lines([[0, -20], [10, 12.5]], 50, 52, [1, 1], 'S', false); doc.lines([[10, 12.5], [0, -20]], 60, 39.5, [1, 1], 'S', false)
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...ORO); doc.text('NEXORA', 94, 46)
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(214, 207, 192); doc.text('INTELLIGENT OPERATIONS SUITE', 94, 60, { charSpace: 1.1 })
+  doc.setFillColor(...NEGRO); doc.rect(0, 0, w, 84, 'F')
+  doc.setDrawColor(...MARCO); doc.setLineWidth(0.8); doc.roundedRect(40, 22, 40, 40, 9, 9, 'S')
+  dibujarAve(doc, 40, 22, 40)
+  fuenteMarca(doc); doc.setFontSize(16); doc.setTextColor(255, 255, 255); doc.text('NEXORA', 94, 46, { charSpace: 2.5 })
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(200, 200, 200); doc.text('INTELLIGENT OPERATIONS SUITE', 94, 60, { charSpace: 1.1 })
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(255, 255, 255); doc.text(empresa, w - 40, 42, { align: 'right' })
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(214, 207, 192); doc.text(new Date().toLocaleString('es-EC', { dateStyle: 'long', timeStyle: 'short' }), w - 40, 58, { align: 'right' })
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(200, 200, 200); doc.text(new Date().toLocaleString('es-EC', { dateStyle: 'long', timeStyle: 'short' }), w - 40, 58, { align: 'right' })
   doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(20, 18, 15); doc.text(limpio(titulo), 40, 124)
   if (op.sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...GRIS); doc.text(limpio(op.sub), 40, 141, { maxWidth: w - 80 }) }
-  doc.setFillColor(...ORO); doc.rect(40, op.sub ? 150 : 134, 36, 3, 'F')
+  doc.setFillColor(...NEGRO); doc.rect(40, op.sub ? 150 : 134, 36, 3, 'F')
   tituloDoc = titulo
   return { doc, y: op.sub ? 168 : 152 }
 }
@@ -178,33 +179,33 @@ export function pdfKpis(doc: Doc, y: number, items: [string, string][]) {
   const w = doc.internal.pageSize.getWidth(), n = Math.max(1, Math.min(4, items.length)), gap = 10, ancho = (w - 80 - gap * (n - 1)) / n
   items.slice(0, 4).forEach(([t, v], k) => {
     const x = 40 + k * (ancho + gap)
-    doc.setFillColor(...MARFIL); doc.setDrawColor(...BORDE); doc.setLineWidth(0.6); doc.roundedRect(x, y, ancho, 56, 8, 8, 'FD')
-    doc.setFillColor(...ORO); doc.rect(x, y + 11, 3, 34, 'F')
+    doc.setFillColor(...CLARO); doc.setDrawColor(...BORDE); doc.setLineWidth(0.6); doc.roundedRect(x, y, ancho, 56, 8, 8, 'FD')
+    doc.setFillColor(...NEGRO); doc.rect(x, y + 11, 3, 34, 'F')
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GRIS); doc.text(t.toUpperCase(), x + 12, y + 21, { charSpace: 0.4 })
     const valor = limpio(v); doc.setFont('helvetica', 'bold'); doc.setFontSize(valor.length > 12 ? 10.5 : 13); doc.setTextColor(20, 18, 15); doc.text(valor, x + 12, y + 41, { maxWidth: ancho - 18 })
   })
   return y + 72
 }
 
-/** Tabla con encabezado negro y letras doradas, filas alternas, números a la derecha y totales resaltados. */
+/** Tabla con encabezado negro y letras blancas, filas alternas, números a la derecha y totales resaltados. */
 export function pdfTabla(doc: Doc, y: number, titulo: string, head: string[], body: (string | number)[][]) {
   const h = doc.internal.pageSize.getHeight()
   if (titulo) {
     if (y > h - 140) { doc.addPage(); y = 60 }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(20, 18, 15); doc.text(limpio(titulo), 40, y + 12)
-    doc.setFillColor(...ORO); doc.rect(40, y + 17, 22, 2, 'F'); y += 26
+    doc.setFillColor(...NEGRO); doc.rect(40, y + 17, 22, 2, 'F'); y += 26
   }
   autoTable(doc, {
     startY: y, head: [head.map(limpio)], body: body.map((r) => r.map(limpio)), theme: 'grid',
     styles: { font: 'helvetica', fontSize: 8.5, textColor: TEXTO, cellPadding: { top: 5, bottom: 5, left: 6, right: 6 }, lineColor: BORDE, lineWidth: 0.5, valign: 'middle', overflow: 'linebreak' },
-    headStyles: { fillColor: NEGRO, textColor: ORO, fontStyle: 'bold', lineColor: NEGRO },
-    alternateRowStyles: { fillColor: MARFIL },
+    headStyles: { fillColor: NEGRO, textColor: [255, 255, 255], fontStyle: 'bold', lineColor: NEGRO },
+    alternateRowStyles: { fillColor: CLARO },
     margin: { left: 40, right: 40, top: 56, bottom: 54 },
     didParseCell: (d: CellHookData) => {
       if (d.section !== 'body') return
       const t = String(d.cell.raw ?? '')
       if (aNumero(t) || /^[−-]?\s?\S{0,4}\s?[\d.,]+\s?(años|u|×|%)?(\s\/\s[\d.,]+\s?años)?$/.test(t)) d.cell.styles.halign = 'right'
-      if (/^total/i.test(String((d.row.raw as unknown[])?.[0] ?? ''))) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = [243, 231, 196] }
+      if (/^total/i.test(String((d.row.raw as unknown[])?.[0] ?? ''))) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = [228, 228, 228] }
     },
   })
   return (doc.lastAutoTable?.finalY ?? y) + 18
@@ -217,11 +218,11 @@ function terminar(doc: Doc, archivo: string) {
   for (let i = 1; i <= n; i++) {
     doc.setPage(i)
     if (i > 1) {
-      doc.setFillColor(...NEGRO); doc.rect(0, 0, w, 30, 'F'); doc.setFillColor(...ORO); doc.rect(0, 30, w, 1.5, 'F')
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...ORO); doc.text('NEXORA', 40, 19)
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(214, 207, 192); doc.text(tituloDoc, 92, 19, { maxWidth: w - 140 })
+      doc.setFillColor(...NEGRO); doc.rect(0, 0, w, 30, 'F')
+      dibujarAve(doc, 40, 8, 14); fuenteMarca(doc); doc.setFontSize(7); doc.setTextColor(255, 255, 255); doc.text('NEXORA', 58, 18, { charSpace: 1.2 })
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(200, 200, 200); doc.text(tituloDoc, 130, 18, { maxWidth: w - 170 })
     }
-    doc.setDrawColor(...ORO); doc.setLineWidth(0.6); doc.line(40, h - 36, w - 40, h - 36)
+    doc.setDrawColor(...BORDE); doc.setLineWidth(0.6); doc.line(40, h - 36, w - 40, h - 36)
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GRIS)
     doc.text(`NEXORA · ${empresa}`, 40, h - 22); doc.text(`Generado el ${fecha}`, w / 2, h - 22, { align: 'center' }); doc.text(`Página ${i} de ${n}`, w - 40, h - 22, { align: 'right' })
   }
