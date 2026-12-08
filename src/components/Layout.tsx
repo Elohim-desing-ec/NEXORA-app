@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { diasRestantes } from '../lib/cuenta'
 import { guardarYa, salir, useEstadoNube } from '../lib/nube'
 import { useVersionNueva } from '../lib/version'
+import { equipoActual } from '../lib/equipo'
 import { Ficha, datosFicha, leerFicha, type DatosFicha } from './Ficha'
 import { SIMBOLOS } from '../data/paises'
 import { stockTotal } from '../lib/inventario'
@@ -10,7 +11,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BarChart3, Bell, Boxes, Brain, ChevronsLeft, Cloud, CloudOff, Gift, RefreshCw, FileDown, LayoutDashboard, LogOut, Settings, Globe2, Maximize2, Minimize2, Moon, Receipt, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sun, Menu, Wallet, SquareKanban, X } from 'lucide-react'
 import { useApp, permisosDe, rolesDe, type Pagina } from '../store/useApp'
 import { useEcon } from '../store/useEcon'
-import { Logo } from './Logo'
+import { LOGO_BLANCO, LOGO_NEGRO, Logo } from './Logo'
 import { Asistente } from './Asistente'
 import { cx } from './ui'
 import { plural } from '../lib/format'
@@ -250,6 +251,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <AvisoVersion />
+        <AvisoIcono />
         {licencia && (licencia.plan === 'Prueba' || (diasRestantes(licencia.vence) ?? 99) <= 5) && <AvisoPlan plan={licencia.plan} vence={licencia.vence} titular={!!licencia.esDueno} />}
         <main className="mx-3 mt-5 mb-24 min-w-0 lg:mb-10 lg:ml-0"><motion.div key={pagina} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>{children}</motion.div></main>
       </div>
@@ -277,6 +279,29 @@ function AvisoPlan({ plan, vence, titular }: { plan: string; vence: string | nul
       <Gift size={15} className="shrink-0 text-primario" />
       <span className="flex-1">{prueba ? tx('Prueba gratis:', 'Free trial:', 'Teste grátis:') : tx(`Su plan ${plan} vence pronto:`, `Your ${plan} plan ends soon:`, `Seu plano ${plan} vence em breve:`)} {quedan}. {tx('Sus datos se conservan.', 'Your data is kept.', 'Seus dados são mantidos.')}</span>
       {titular && <a href={prueba ? '#/planes' : `#/comprar?plan=${encodeURIComponent(plan)}&periodo=mensual`} className="rounded-lg bg-primario px-3 py-1 font-semibold text-black hover:brightness-110">{prueba ? tx('Elegir plan', 'Choose plan', 'Escolher plano') : tx('Renovar', 'Renew', 'Renovar')}</a>}
+    </div>
+  )
+}
+
+const CLAVE_AVISO_ICONO = 'nexora-aviso-icono-ave'
+const appInstalada = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+
+/** Logo nuevo: iPhone/iPad (y Samsung Internet) no cambian solos el ícono de una app ya instalada; Android/Chrome sí.
+ *  Se explica una sola vez cómo volver a agregarla. */
+function AvisoIcono() {
+  const tx = useTx()
+  const [visto, setVisto] = useState(() => { try { return localStorage.getItem(CLAVE_AVISO_ICONO) === '1' } catch { return true } })
+  const equipo = equipoActual()
+  if (visto || !appInstalada() || (equipo !== 'ios' && equipo !== 'samsung')) return null
+  const cerrar = () => { guardarYa().catch(() => undefined); try { localStorage.setItem(CLAVE_AVISO_ICONO, '1') } catch { /* modo privado */ } setVisto(true) }
+  const pasos = equipo === 'ios'
+    ? tx('Para ver el ícono nuevo: mantenga presionado el ícono de NEXORA → Eliminar app, y vuelva a agregarla desde Safari (Compartir → Agregar a inicio).', 'To see the new icon: press and hold the NEXORA icon → Remove App, then add it again from Safari (Share → Add to Home Screen).', 'Para ver o novo ícone: mantenha pressionado o ícone do NEXORA → Remover app e adicione-o de novo pelo Safari (Compartilhar → Adicionar à Tela de Início).')
+    : tx('Para ver el ícono nuevo: elimine el ícono de NEXORA de su pantalla de inicio y vuelva a instalarla desde el navegador.', 'To see the new icon: remove the NEXORA icon from your home screen and install it again from the browser.', 'Para ver o novo ícone: remova o ícone do NEXORA da tela de início e instale-o de novo pelo navegador.')
+  return (
+    <div className="no-print mx-3 mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-fg/15 bg-fg/5 px-3 py-2 text-xs lg:ml-0" role="status">
+      <img src={LOGO_BLANCO} alt="" aria-hidden width={22} height={22} className="hidden shrink-0 dark:block" /><img src={LOGO_NEGRO} alt="" aria-hidden width={22} height={22} className="shrink-0 dark:hidden" />
+      <span className="flex-1"><b>{tx('NEXORA estrena logo.', 'NEXORA has a new logo.', 'NEXORA tem um novo logo.')}</b> {pasos} {tx('Sus datos están guardados en la nube; solo tendrá que iniciar sesión otra vez.', 'Your data is saved in the cloud; you will only need to sign in again.', 'Seus dados estão salvos na nuvem; você só precisará entrar de novo.')}</span>
+      <button onClick={cerrar} className="rounded-lg bg-black px-3 py-1 font-semibold text-white hover:opacity-90 dark:bg-white dark:text-black">{tx('Entendido', 'Got it', 'Entendi')}</button>
     </div>
   )
 }
